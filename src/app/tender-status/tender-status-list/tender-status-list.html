@@ -1,0 +1,44 @@
+<header class="page-head">
+  <div>
+    <h1>Statuses</h1>
+    <p class="page-sub">The stages a tender moves through. Each tender carries exactly one status.</p>
+  </div>
+  <a routerLink="/status/create" class="btn btn-primary"><app-icon name="plus" /> Add status</a>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+<div *ngIf="successMessage" class="alert alert-success" role="status"><app-icon name="check" /><span>{{ successMessage }}</span></div>
+
+<section class="panel">
+  <div *ngIf="isLoading" class="loading"><span class="spinner"></span> Loading statuses…</div>
+
+  <div class="table-wrap" *ngIf="!isLoading && tenderStatusList.length > 0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Status</th>
+          <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let status of tenderStatusList">
+          <td class="col-id">{{ status.id }}</td>
+          <td><span class="pill" [ngClass]="'tone-' + tone(status.name)">{{ status.name }}</span></td>
+          <td class="col-actions">
+            <span class="row-actions">
+              <button type="button" (click)="editStatus(status.id!)" class="btn btn-secondary btn-sm btn-icon" title="Edit"><app-icon name="edit" [size]="15" /><span class="visually-hidden">Edit</span></button>
+              <button type="button" (click)="deleteStatus(status)" class="btn btn-danger btn-sm btn-icon" title="Delete"><app-icon name="trash" [size]="15" /><span class="visually-hidden">Delete</span></button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading && !error && tenderStatusList.length === 0" class="empty">
+    <h2>No status yet</h2>
+    <p>Create the stages your tenders go through, for example Draft, Open and Closed.</p>
+    <a routerLink="/status/create" class="btn btn-primary"><app-icon name="plus" /> Add status</a>
+  </div>
+</section>

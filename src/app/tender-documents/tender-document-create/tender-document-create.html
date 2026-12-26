@@ -1,0 +1,49 @@
+<a routerLink="/documents" class="back-link"><app-icon name="back" [size]="16" /> Documents</a>
+
+<header class="page-head">
+  <div>
+    <h1>Add document</h1>
+    <p class="page-sub">Link a file to the tender it supports.</p>
+  </div>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+
+<section class="panel form-panel">
+  <form [formGroup]="documentForm" (ngSubmit)="createDocument()">
+    <div class="form-body">
+      <div class="form-grid">
+        <div class="field span-12">
+          <label class="label" for="tenderId">Tender<span class="req">*</span></label>
+          <select id="tenderId" class="select" formControlName="tenderId" [class.is-invalid]="isInvalid('tenderId')">
+            <option [ngValue]="null" disabled>Select the tender this document belongs to</option>
+            <option *ngFor="let t of tenders" [ngValue]="t.id">{{ t.reference }} — {{ t.title }}</option>
+          </select>
+          <p class="field-error" *ngIf="isInvalid('tenderId')">Select a tender.</p>
+          <p class="field-hint" *ngIf="tenders.length === 0">No tender yet. <a routerLink="/tender/create">Create one first</a>.</p>
+        </div>
+        <div class="field span-8">
+          <label class="label" for="fileName">File name<span class="req">*</span></label>
+          <input id="fileName" type="text" class="input" formControlName="fileName" placeholder="specifications.pdf" [class.is-invalid]="isInvalid('fileName')">
+          <p class="field-error" *ngIf="isInvalid('fileName')">Enter a file name.</p>
+        </div>
+        <div class="field span-4">
+          <label class="label" for="fileType">File type<span class="req">*</span></label>
+          <input id="fileType" type="text" class="input" formControlName="fileType" list="fileTypes" placeholder="PDF" [class.is-invalid]="isInvalid('fileType')">
+          <datalist id="fileTypes"><option *ngFor="let type of fileTypes" [value]="type"></option></datalist>
+          <p class="field-error" *ngIf="isInvalid('fileType')">Enter a file type.</p>
+        </div>
+        <div class="field span-12">
+          <label class="label" for="fileUrl">File URL<span class="req">*</span></label>
+          <input id="fileUrl" type="text" class="input" formControlName="fileUrl" placeholder="https://" [class.is-invalid]="isInvalid('fileUrl')">
+          <p class="field-error" *ngIf="isInvalid('fileUrl')">Enter the address where the file is stored.</p>
+          <p class="field-hint" *ngIf="!isInvalid('fileUrl')">TenderFlow stores the link to the file, not the file itself.</p>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="documentForm.invalid || isSaving">{{ isSaving ? 'Saving…' : 'Add document' }}</button>
+      <a routerLink="/documents" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>

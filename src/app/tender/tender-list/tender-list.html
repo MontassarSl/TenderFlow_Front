@@ -1,0 +1,114 @@
+<header class="page-head">
+  <div>
+    <h1>Tenders</h1>
+    <p class="page-sub">Follow every call for tenders, its deadline and the documents attached to it.</p>
+  </div>
+  <a routerLink="/tender/create" class="btn btn-primary"><app-icon name="plus" /> New tender</a>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+<div *ngIf="successMessage" class="alert alert-success" role="status"><app-icon name="check" /><span>{{ successMessage }}</span></div>
+
+<section class="panel">
+  <!-- Un mode de recherche = un endpoint du backend -->
+  <form class="toolbar" [formGroup]="searchForm" (ngSubmit)="search()">
+    <div class="field">
+      <label class="label" for="mode">Search by</label>
+      <select id="mode" class="select" formControlName="mode">
+        <option value="title">Title and status</option>
+        <option value="date">Publication dates</option>
+        <option value="createdBy">Creator</option>
+      </select>
+    </div>
+
+    <ng-container *ngIf="mode === 'title'">
+      <div class="field">
+        <label class="label" for="title">Title contains</label>
+        <input id="title" type="text" class="input" formControlName="title" placeholder="e.g. servers">
+      </div>
+      <div class="field">
+        <label class="label" for="status">Status</label>
+        <select id="status" class="select" formControlName="status">
+          <option value="">All statuses</option>
+          <option *ngFor="let s of statuses" [value]="s.name">{{ s.name }}</option>
+        </select>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="mode === 'date'">
+      <div class="field">
+        <label class="label" for="start">Published from</label>
+        <input id="start" type="date" class="input" formControlName="start">
+      </div>
+      <div class="field">
+        <label class="label" for="end">Published until</label>
+        <input id="end" type="date" class="input" formControlName="end">
+      </div>
+    </ng-container>
+
+    <div class="field" *ngIf="mode === 'createdBy'">
+      <label class="label" for="createdBy">Created by</label>
+      <input id="createdBy" type="text" class="input" formControlName="createdBy" placeholder="name or email">
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="submit" class="btn btn-secondary"><app-icon name="search" /> Search</button>
+      <button type="button" class="btn btn-ghost" (click)="resetSearch()">Reset</button>
+    </div>
+  </form>
+
+  <div *ngIf="isLoading" class="loading"><span class="spinner"></span> Loading tenders…</div>
+
+  <div class="table-wrap" *ngIf="!isLoading && tenders.length > 0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Tender</th>
+          <th>Status</th>
+          <th>Published</th>
+          <th>Deadline</th>
+          <th>Documents</th>
+          <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tender of tenders">
+          <td>
+            <div class="cell-title">{{ tender.title }}</div>
+            <div class="cell-sub">{{ tender.reference }}<span *ngIf="tender.createdBy"> by {{ tender.createdBy }}</span></div>
+            <div class="cell-sub cell-clamp" *ngIf="tender.description">{{ tender.description }}</div>
+          </td>
+          <td><span class="pill" [ngClass]="'tone-' + tone(tender.statusLabel)">{{ tender.statusLabel || 'No status' }}</span></td>
+          <td class="muted" style="white-space: nowrap">{{ tender.publicationDate ? (tender.publicationDate | date: 'd MMM y') : '—' }}</td>
+          <td style="white-space: nowrap">
+            <ng-container *ngIf="tender.deadlineDate; else noDeadline">
+              {{ tender.deadlineDate | date: 'd MMM y' }}
+              <span *ngIf="deadline(tender).label" class="deadline-hint"
+                    [class.is-overdue]="deadline(tender).tone === 'overdue'"
+                    [class.is-soon]="deadline(tender).tone === 'soon'">{{ deadline(tender).label }}</span>
+            </ng-container>
+            <ng-template #noDeadline><span class="faint">—</span></ng-template>
+          </td>
+          <td>
+            <span *ngIf="!tender.documentNames?.length" class="faint">None</span>
+            <ul class="doc-list" *ngIf="tender.documentNames?.length">
+              <li *ngFor="let name of tender.documentNames"><app-icon name="clip" [size]="14" /> {{ name }}</li>
+            </ul>
+          </td>
+          <td class="col-actions">
+            <span class="row-actions">
+              <button type="button" (click)="editTender(tender.id)" class="btn btn-secondary btn-sm btn-icon" title="Edit"><app-icon name="edit" [size]="15" /><span class="visually-hidden">Edit</span></button>
+              <button type="button" (click)="deleteTender(tender)" class="btn btn-danger btn-sm btn-icon" title="Delete"><app-icon name="trash" [size]="15" /><span class="visually-hidden">Delete</span></button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading && !error && tenders.length === 0" class="empty">
+    <h2>No tender found</h2>
+    <p>Adjust your search, or create the first tender to start tracking its deadline and documents.</p>
+    <a routerLink="/tender/create" class="btn btn-primary"><app-icon name="plus" /> New tender</a>
+  </div>
+</section>

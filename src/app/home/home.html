@@ -1,0 +1,81 @@
+<header class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p class="page-sub">Where your tenders stand today, and what needs attention next.</p>
+  </div>
+  <a routerLink="/tender/create" class="btn btn-primary"><app-icon name="plus" /> New tender</a>
+</header>
+
+<div *ngIf="loadError" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ loadError }}</span></div>
+<div *ngIf="isLoading" class="loading"><span class="spinner"></span> Loading overview…</div>
+
+<ng-container *ngIf="!isLoading && !loadError">
+
+  <section class="panel kpis" aria-label="Key figures">
+    <div class="kpi"><span class="kpi-label">Tenders</span><span class="kpi-value">{{ totalTenders }}</span></div>
+    <div class="kpi"><span class="kpi-label">Due in 30 days</span><span class="kpi-value">{{ dueSoon }}</span></div>
+    <div class="kpi"><span class="kpi-label">Open and past deadline</span><span class="kpi-value" [class.is-alert]="pastDeadline > 0">{{ pastDeadline }}</span></div>
+    <div class="kpi"><span class="kpi-label">Documents</span><span class="kpi-value">{{ documentsCount ?? '—' }}</span></div>
+  </section>
+
+  <div *ngIf="totalTenders === 0" class="panel empty">
+    <h2>Nothing to track yet</h2>
+    <p>Create your first tender and its deadline will appear here.</p>
+    <a routerLink="/tender/create" class="btn btn-primary"><app-icon name="plus" /> New tender</a>
+  </div>
+
+  <div class="home-grid" *ngIf="totalTenders > 0">
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Pipeline</h2>
+        <p>{{ totalTenders }} {{ totalTenders === 1 ? 'tender' : 'tenders' }} by status</p>
+      </div>
+
+      <div class="pipeline" role="img" [attr.aria-label]="'Tenders by status'">
+        <span *ngFor="let row of pipeline" class="pipeline-seg" [ngClass]="'tone-' + row.tone"
+              [style.flex-grow]="row.tenders" [title]="row.name + ': ' + row.tenders"></span>
+      </div>
+
+      <div class="pipeline-legend table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Status</th><th>Tenders</th><th>Documents</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of pipeline">
+              <td><span class="swatch" [ngClass]="'tone-' + row.tone"></span>{{ row.name }}</td>
+              <td>{{ row.tenders }}</td>
+              <td>{{ row.documents ?? '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Next deadlines</h2>
+        <a routerLink="/tender">All tenders</a>
+      </div>
+
+      <p *ngIf="upcoming.length === 0" class="muted" style="padding: 14px 22px 22px">No upcoming deadline on active tenders.</p>
+
+      <ul class="deadline-list" *ngIf="upcoming.length > 0">
+        <li *ngFor="let t of upcoming">
+          <a class="deadline-row" [routerLink]="['/tender/edit', t.id]">
+            <span>
+              <span class="cell-title">{{ t.title }}</span>
+              <span class="cell-sub" style="display: block">{{ t.reference }}</span>
+            </span>
+            <span class="pill" [ngClass]="'tone-' + tone(t.statusLabel)">{{ t.statusLabel }}</span>
+            <span class="deadline-when">
+              {{ t.deadlineDate | date: 'd MMM y' }}
+              <span class="deadline-hint" [class.is-soon]="deadline(t).tone === 'soon'">{{ deadline(t).label }}</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</ng-container>

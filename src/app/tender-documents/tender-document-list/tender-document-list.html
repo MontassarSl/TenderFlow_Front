@@ -1,0 +1,55 @@
+<header class="page-head">
+  <div>
+    <h1>Documents</h1>
+    <p class="page-sub">Specifications, offers and contracts linked to your tenders.</p>
+  </div>
+  <a routerLink="/documents/create" class="btn btn-primary"><app-icon name="plus" /> Add document</a>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+<div *ngIf="successMessage" class="alert alert-success" role="status"><app-icon name="check" /><span>{{ successMessage }}</span></div>
+
+<section class="panel">
+  <div *ngIf="isLoading" class="loading"><span class="spinner"></span> Loading documents…</div>
+
+  <div class="table-wrap" *ngIf="!isLoading && documents.length > 0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Link</th>
+          <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of documents">
+          <td>
+            <div class="file-cell">
+              <span class="ftype" [ngClass]="typeClass(doc.fileType)">{{ (doc.fileType || 'FILE') | slice: 0 : 4 }}</span>
+              <div>
+                <div class="cell-title">{{ doc.fileName }}</div>
+                <div class="cell-sub">Document #{{ doc.id }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="cell-clamp">
+            <a *ngIf="doc.fileUrl" [href]="doc.fileUrl" target="_blank" rel="noopener noreferrer">{{ doc.fileUrl }}</a>
+            <span *ngIf="!doc.fileUrl" class="faint">—</span>
+          </td>
+          <td class="col-actions">
+            <span class="row-actions">
+              <button type="button" (click)="editDocument(doc.id)" class="btn btn-secondary btn-sm btn-icon" title="Edit"><app-icon name="edit" [size]="15" /><span class="visually-hidden">Edit</span></button>
+              <button type="button" (click)="deleteDocument(doc)" class="btn btn-danger btn-sm btn-icon" title="Delete"><app-icon name="trash" [size]="15" /><span class="visually-hidden">Delete</span></button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading && !error && documents.length === 0" class="empty">
+    <h2>No documents yet</h2>
+    <p>Attach a specification or an offer to a tender to keep everything in one place.</p>
+    <a routerLink="/documents/create" class="btn btn-primary"><app-icon name="plus" /> Add document</a>
+  </div>
+</section>

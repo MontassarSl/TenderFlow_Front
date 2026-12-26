@@ -1,0 +1,59 @@
+<a routerLink="/tender" class="back-link"><app-icon name="back" [size]="16" /> Tenders</a>
+
+<header class="page-head">
+  <div>
+    <h1>New tender</h1>
+    <p class="page-sub">Reference, status and deadline are enough to get started; you can attach documents afterwards.</p>
+  </div>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+
+<section class="panel form-panel">
+  <form [formGroup]="tenderForm" (ngSubmit)="createTender()">
+    <div class="form-body">
+      <div class="form-grid">
+        <div class="field span-4">
+          <label class="label" for="reference">Reference<span class="req">*</span></label>
+          <input id="reference" type="text" class="input" formControlName="reference" placeholder="ADO-2025-001" [class.is-invalid]="isInvalid('reference')">
+          <p class="field-error" *ngIf="isInvalid('reference')">Enter a reference.</p>
+        </div>
+        <div class="field span-8">
+          <label class="label" for="title">Title<span class="req">*</span></label>
+          <input id="title" type="text" class="input" formControlName="title" [class.is-invalid]="isInvalid('title')">
+          <p class="field-error" *ngIf="isInvalid('title')">Enter a title.</p>
+        </div>
+        <div class="field span-12">
+          <label class="label" for="description">Description</label>
+          <textarea id="description" rows="3" class="textarea" formControlName="description"></textarea>
+        </div>
+        <div class="field span-4">
+          <label class="label" for="statusLabel">Status<span class="req">*</span></label>
+          <select id="statusLabel" class="select" formControlName="statusLabel" [class.is-invalid]="isInvalid('statusLabel')">
+            <option value="" disabled>Select a status</option>
+            <option *ngFor="let s of statuses" [value]="s.name">{{ s.name }}</option>
+          </select>
+          <p class="field-error" *ngIf="isInvalid('statusLabel')">Select a status.</p>
+          <p class="field-hint" *ngIf="statuses.length === 0">No status yet. <a routerLink="/status/create">Create one first</a>.</p>
+        </div>
+        <div class="field span-4">
+          <label class="label" for="publicationDate">Publication date</label>
+          <input id="publicationDate" type="date" class="input" formControlName="publicationDate">
+        </div>
+        <div class="field span-4">
+          <label class="label" for="deadlineDate">Deadline</label>
+          <input id="deadlineDate" type="date" class="input" formControlName="deadlineDate" [class.is-invalid]="tenderForm.hasError('dateRange')">
+          <p class="field-error" *ngIf="tenderForm.hasError('dateRange')">The deadline must not be before the publication date.</p>
+        </div>
+        <div class="field span-12">
+          <label class="label" for="createdBy">Created by</label>
+          <input id="createdBy" type="text" class="input" formControlName="createdBy" placeholder="Name or email">
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="tenderForm.invalid || isSaving">{{ isSaving ? 'Saving…' : 'Create tender' }}</button>
+      <a routerLink="/tender" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,27 @@
+<a routerLink="/status" class="back-link"><app-icon name="back" [size]="16" /> Statuses</a>
+
+<header class="page-head">
+  <div>
+    <h1>Add status</h1>
+    <p class="page-sub">Give the new stage a short, clear name.</p>
+  </div>
+</header>
+
+<div *ngIf="error" class="alert alert-error" role="alert"><app-icon name="alert" /><span>{{ error }}</span></div>
+
+<section class="panel form-panel is-narrow">
+  <form [formGroup]="statusForm" (ngSubmit)="createStatus()">
+    <div class="form-body">
+      <div class="field">
+        <label class="label" for="name">Name<span class="req">*</span></label>
+        <input id="name" type="text" class="input" formControlName="name" autocomplete="off"
+               placeholder="e.g. Under review" [class.is-invalid]="statusForm.get('name')?.invalid && statusForm.get('name')?.touched">
+        <p class="field-error" *ngIf="statusForm.get('name')?.invalid && statusForm.get('name')?.touched">Enter a name for the status.</p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="statusForm.invalid || isSaving">{{ isSaving ? 'Saving…' : 'Add status' }}</button>
+      <a routerLink="/status" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
